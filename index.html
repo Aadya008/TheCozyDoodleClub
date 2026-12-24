@@ -1197,7 +1197,7 @@ footer p { font-family: var(--hand); font-size: 20px; }
   }
 
   .sheet-top { display: flex; align-items: flex-end; gap: 8px; font: 17pt var(--hand); }
-  .sheet-top i { width: 75mm; border-bottom: 1.5px solid #222; }
+  .sheet-top i { min-width: 75mm; font-style: normal; text-align: left; border-bottom: 1.5px solid #222; }
   #printSheet h2 { margin: 6mm 0 2mm; font: 400 30pt Pacifico, cursive; }
   .sheet-art svg { display: block; width: 176mm; height: 176mm; margin: 0 auto; }
   #printSheet p { margin: 3mm 0 0; font: 14pt var(--hand); }
@@ -1974,6 +1974,70 @@ footer p { font-family: var(--hand); font-size: 20px; }
   #worldTitle { display: none; }
   #worldTip { top: 66px; font-size: 18px; }
 }
+
+/* LOG IN */
+
+header { position: relative; }
+
+.club-button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--photo);
+  border: 3px solid #fff;
+  border-radius: 30px;
+  box-shadow: 0 3px 9px rgba(105,73,58,.28);
+  font-family: var(--hand);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.club-button svg { width: 38px; height: 38px; margin: -4px 0; }
+
+.club-dialog {
+  width: min(560px,calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 30px 26px 24px;
+  overflow-y: auto;
+  color: var(--brown);
+  text-align: center;
+  background: var(--photo);
+  border: 10px solid #f3b9c0;
+  border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(70,45,35,.4);
+}
+
+.club-dialog::backdrop { background: rgba(90,60,50,.5); }
+.club-dialog h2 { margin: 4px 30px 8px; font: 400 31px/1.35 Pacifico, cursive; outline: none; overflow-wrap: anywhere; }
+.club-close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; padding: 0; background: #f7e4dc; border-radius: 50%; }
+.club-intro { margin: 0 0 16px; font-family: var(--hand); font-size: 20px; line-height: 1.35; }
+.club-say { min-height: 26px; margin: 14px 0 0; color: #a13f54; font-family: var(--hand); font-size: 20px; }
+
+.club-tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(110px,1fr)); gap: 12px; margin: 8px 0 20px; }
+.club-tiles .dress-choice { font-size: 19px; overflow-wrap: anywhere; }
+.club-face svg { width: 120px; height: 120px; }
+
+.club-form { margin: 14px 0; }
+.club-form label, .club-label { font-family: var(--hand); font-size: 21px; }
+.club-form input { width: 190px; max-width: 100%; padding: 9px 13px; background: #fff; border: 2px dashed #dba6a8; border-radius: 10px; font-family: var(--hand); font-size: 21px; }
+.club-tip { margin: 8px 0 12px; font-family: var(--hand); font-size: 17px; }
+.club-label { margin: 0; }
+.club-pictures { height: 210px; margin: 8px 0 16px; grid-template-columns: repeat(auto-fill,minmax(76px,1fr)); }
+.club-pictures .dress-choice svg { height: 62px; margin: 0; }
+.club-form > .dress-main, .club-form button[type="submit"] { padding: 11px 22px; background: #edaab1; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 2px 6px rgba(105,73,58,.28); font-family: var(--hand); font-size: 20px; font-weight: 400; }
+
+.club-pad { margin: 6px 0 14px; }
+.club-dots { margin: 0 0 10px; font-size: 28px; letter-spacing: 5px; }
+.club-keys { display: grid; grid-template-columns: repeat(3,84px); justify-content: center; gap: 10px; }
+.club-keys button { height: 72px; padding: 0; background: #fdf0e4; border: 3px solid #fff; border-radius: 16px; box-shadow: 0 2px 7px rgba(105,73,58,.3); font-size: 38px; }
+.club-keys button:active { background: #edaab1; }
+.club-link { margin-top: 10px; background: none; font-family: var(--hand); font-size: 18px; font-weight: 400; text-decoration: underline; }
+
+@media(max-width:900px) { .club-button { position: static; margin: 14px auto 0; } }
 </style>
 </head>
 
@@ -1986,6 +2050,7 @@ footer p { font-family: var(--hand); font-size: 20px; }
     <span class="emoji brand-art" aria-hidden="true">🎀</span>
   </div>
   <p>A soft little place for big imaginations.</p>
+  <button id="clubButton" class="club-button" onclick="openClub()"></button>
 </header>
 
 <nav>
@@ -2006,7 +2071,7 @@ footer p { font-family: var(--hand); font-size: 20px; }
 <main id="home" class="page active">
   <section class="hero">
     <div>
-      <h2>Welcome to your creative corner</h2>
+      <h2 id="heroTitle">Welcome to your creative corner</h2>
       <p>
         Draw something lovely, design your own stickers, add text,
         arrange your artwork in layers, and save every creation.
@@ -2600,17 +2665,56 @@ footer p { font-family: var(--hand); font-size: 20px; }
   <button class="world-jump" data-key="jump">Jump!</button>
 </div>
 
+<dialog id="clubDialog" class="club-dialog" aria-labelledby="clubHeading">
+  <button class="club-close" onclick="clubDialog.close()" aria-label="Close">✕</button>
+  <div id="clubArea"></div>
+</dialog>
+
 <div id="pillowScreen"></div>
 
 <!-- The page that comes out of the printer -->
 <div id="printSheet" aria-hidden="true">
-  <div class="sheet-top"><span>Name: </span><i></i></div>
+  <div class="sheet-top"><span>Name: </span><i id="sheetName"></i></div>
   <h2 id="sheetTitle"></h2>
   <div class="sheet-art" id="sheetArt"></div>
   <p>The Cozy Doodle Club</p>
 </div>
 
 <script>
+
+/* -------------------------------------------------------
+   CLUB MEMBERS: WHERE EACH PERSON'S THINGS ARE KEPT
+   Everything stays in this browser. Nothing is sent anywhere.
+   The picture code keeps brothers, sisters and friends out of each
+   other's things. It is not strong security, so never store secrets here.
+------------------------------------------------------- */
+
+function readClubMembers() {
+  try {
+    const list = JSON.parse(localStorage.getItem("cozyClubMembers") || "[]");
+    return Array.isArray(list) ? list.filter(m => m && m.id && typeof m.name === "string") : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+const clubMember = (() => {
+  try {
+    const id = localStorage.getItem("cozyClubNow");
+    return readClubMembers().find(member => member.id === id) || null;
+  } catch (error) {
+    return null;
+  }
+})();
+
+const clubKey = (key,id) => id ? "member-" + id + "-" + key : key;
+
+/* Works like localStorage, but each member has their own shelf */
+const clubStore = {
+  getItem:key => localStorage.getItem(clubKey(key,clubMember && clubMember.id)),
+  setItem:(key,value) => localStorage.setItem(clubKey(key,clubMember && clubMember.id),value),
+  removeItem:key => localStorage.removeItem(clubKey(key,clubMember && clubMember.id))
+};
 
 /* -------------------------------------------------------
    PAGE NAVIGATION AND PILLOW TRANSITION
@@ -3892,8 +3996,8 @@ function customBoardChanged() {
   const empty = customBoardIsEmpty();
 
   try {
-    if (empty) localStorage.removeItem("cozyCustomDesign");
-    else localStorage.setItem("cozyCustomDesign",customCanvas.toDataURL("image/png"));
+    if (empty) clubStore.removeItem("cozyCustomDesign");
+    else clubStore.setItem("cozyCustomDesign",customCanvas.toDataURL("image/png"));
   } catch (error) {}
 
   if (shirtDesign === CUSTOM_DESIGN) {
@@ -4004,7 +4108,7 @@ document.getElementById("customColor").addEventListener("input",event => chooseC
 chooseCustomColor("#e23b3b");
 
 try {
-  const savedDesign = localStorage.getItem("cozyCustomDesign");
+  const savedDesign = clubStore.getItem("cozyCustomDesign");
   if (savedDesign) {
     const picture = new Image();
     picture.onload = () => customCtx.drawImage(picture,0,0);
@@ -4846,7 +4950,7 @@ function downloadDesign() {
 function saveToGallery() {
   try {
     const image = exportCanvasData();
-    const gallery = JSON.parse(localStorage.getItem("cozyDoodleGallery") || "[]");
+    const gallery = JSON.parse(clubStore.getItem("cozyDoodleGallery") || "[]");
 
     gallery.unshift({
       image,
@@ -4855,7 +4959,7 @@ function saveToGallery() {
 
     if (gallery.length > 30) gallery.length = 30;
 
-    localStorage.setItem("cozyDoodleGallery",JSON.stringify(gallery));
+    clubStore.setItem("cozyDoodleGallery",JSON.stringify(gallery));
     renderGallery();
 
     message("Your design has been saved to My Gallery.");
@@ -4869,7 +4973,7 @@ function renderGallery() {
   let gallery = [];
 
   try {
-    gallery = JSON.parse(localStorage.getItem("cozyDoodleGallery") || "[]");
+    gallery = JSON.parse(clubStore.getItem("cozyDoodleGallery") || "[]");
   } catch (error) {
     gallery = [];
   }
@@ -4914,7 +5018,7 @@ function renderGallery() {
       if (!confirm("Delete this design from your gallery?")) return;
 
       gallery.splice(index,1);
-      localStorage.setItem("cozyDoodleGallery",JSON.stringify(gallery));
+      clubStore.setItem("cozyDoodleGallery",JSON.stringify(gallery));
       renderGallery();
     };
 
@@ -4942,6 +5046,8 @@ function newDesign() {
 ------------------------------------------------------- */
 
 document.addEventListener("keydown",event => {
+  if (document.getElementById("clubDialog").open) return;
+
   if (document.getElementById("merch").classList.contains("active")) {
     if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
       event.preventDefault();
@@ -5048,7 +5154,7 @@ const goldenStickers = [
 let doodleDays = [];
 
 try {
-  const saved = JSON.parse(localStorage.getItem("cozyDoodleDays") || "[]");
+  const saved = JSON.parse(clubStore.getItem("cozyDoodleDays") || "[]");
   if (Array.isArray(saved)) doodleDays = [...new Set(saved.filter(Number.isInteger))].sort((a,b) => a - b);
 } catch (error) {}
 
@@ -5147,7 +5253,7 @@ function finishDaily() {
   doodleDays.sort((a,b) => a - b);
 
   try {
-    localStorage.setItem("cozyDoodleDays",JSON.stringify(doodleDays));
+    clubStore.setItem("cozyDoodleDays",JSON.stringify(doodleDays));
   } catch (error) {}
 
   renderDaily();
@@ -5398,7 +5504,7 @@ function drawDress() {
     : "Tap something you're wearing to change it.";
   document.querySelectorAll("#dressTools button").forEach(button => { button.disabled = !worn; });
 
-  try { localStorage.setItem("cozyDressUp",JSON.stringify(dress)); } catch (error) {}
+  try { clubStore.setItem("cozyDressUp",JSON.stringify(dress)); } catch (error) {}
 }
 
 function wearItem(id) {
@@ -5538,10 +5644,10 @@ function downloadDress() {
 function saveDressToGallery() {
   dressToImage(600,data => {
     try {
-      const gallery = JSON.parse(localStorage.getItem("cozyDoodleGallery") || "[]");
+      const gallery = JSON.parse(clubStore.getItem("cozyDoodleGallery") || "[]");
       gallery.unshift({image:data,date:new Date().toLocaleDateString()});
       if (gallery.length > 30) gallery.length = 30;
-      localStorage.setItem("cozyDoodleGallery",JSON.stringify(gallery));
+      clubStore.setItem("cozyDoodleGallery",JSON.stringify(gallery));
       renderGallery();
       dressSay("Saved to My Gallery!");
     } catch (error) {
@@ -5608,7 +5714,7 @@ dressTabs.forEach(([id,name]) => {
 
 /* Bring back the last outfit, if it still makes sense */
 try {
-  const saved = JSON.parse(localStorage.getItem("cozyDressUp"));
+  const saved = JSON.parse(clubStore.getItem("cozyDressUp"));
   if (saved && dressSpots[saved.who] && dressScenes.some(scene => scene.id === saved.scene) &&
       dressColors.some(color => color[1] === saved.color) &&
       Object.entries(saved.wearing).every(([kind,worn]) => dressItem(worn.id)?.kind === kind && [worn.x,worn.y,worn.r,worn.s].every(Number.isFinite))) {
@@ -5657,7 +5763,7 @@ let petBusy = false;
 let petTimers = [];
 
 try {
-  const saved = JSON.parse(localStorage.getItem("cozyDoodlePets"));
+  const saved = JSON.parse(clubStore.getItem("cozyDoodlePets"));
   if (saved && saved.pets && Object.entries(saved.pets).every(([who,pet]) =>
       dressSpots[who] && typeof pet.name === "string" && Number.isFinite(pet.hearts) && pet.done &&
       petRooms[pet.room] && Object.values(pet.wearing).every(worn => dressItem(worn.id)))) {
@@ -5669,7 +5775,7 @@ const myPet = () => petData.pets[petData.current];
 const petPick = list => list[Math.floor(Math.random() * list.length)];
 
 function savePets() {
-  try { localStorage.setItem("cozyDoodlePets",JSON.stringify(petData)); } catch (error) {}
+  try { clubStore.setItem("cozyDoodlePets",JSON.stringify(petData)); } catch (error) {}
 }
 
 function petLevel(hearts) {
@@ -6170,7 +6276,7 @@ function lifeStore(mode,action) {
 
 function saveLife() {
   const data = JSON.parse(JSON.stringify({boxes:lifeBoxes,next:lifeNextId}));
-  Promise.resolve().then(() => lifeStore("readwrite",store => store.put(data,"boxes")))
+  Promise.resolve().then(() => lifeStore("readwrite",store => store.put(data,clubKey("boxes",clubMember && clubMember.id))))
     .catch(() => lifeSay("This browser couldn't save your boxes, so they'll be gone if you close the page."));
 }
 
@@ -6671,7 +6777,7 @@ document.getElementById("lifeStrength").addEventListener("change",updateLifePrev
 renderLifeSteps();
 renderLifeBoxes();
 
-Promise.resolve().then(() => lifeStore("readonly",store => store.get("boxes"))).then(saved => {
+Promise.resolve().then(() => lifeStore("readonly",store => store.get(clubKey("boxes",clubMember && clubMember.id)))).then(saved => {
   if (!saved || lifeBoxes.length) return;
   lifeBoxes = saved.boxes.filter(item => lifeTheme(item.theme));
   lifeNextId = saved.next;
@@ -7210,7 +7316,7 @@ function moveWorld(step) {
     holder.rotation.y += Math.atan2(Math.sin(want - holder.rotation.y),Math.cos(want - holder.rotation.y)) * Math.min(1,step * 3);
 
     const near = Math.hypot(p.x - holder.position.x,p.z - holder.position.z);
-    if (near < 1.6 + art.userData.width * .3 + .8 && friend.wait <= 0) {
+    if (near < 3.6 + art.userData.width * .3 && friend.wait <= 0) {
       friend.wait = 5;
       friend.jump = 1;
       if (w.bubble.material.map) w.bubble.material.map.dispose();
@@ -7218,6 +7324,7 @@ function moveWorld(step) {
       w.bubble.material.needsUpdate = true;
       w.bubbleTime = 2.6;
       w.bubbleFriend = friend;
+      document.getElementById("worldTip").classList.remove("show");
     }
   });
 
@@ -7225,7 +7332,7 @@ function moveWorld(step) {
   w.bubble.visible = w.bubbleTime > 0;
   if (w.bubble.visible) {
     const at = w.bubbleFriend.holder.position;
-    w.bubble.position.set(at.x,Math.min(at.y + w.bubbleFriend.height,5.2) + .9,at.z);
+    w.bubble.position.set(at.x,Math.min(w.bubbleFriend.height + .5,4.7),at.z);
   }
 
   /* Stars */
@@ -7349,6 +7456,372 @@ document.querySelectorAll("#worldScreen [data-key]").forEach(button => {
   ["pointerup","pointercancel","lostpointercapture"].forEach(name => button.addEventListener(name,set(false)));
   button.addEventListener("contextmenu",event => event.preventDefault());
 });
+
+/* -------------------------------------------------------
+   LOG IN
+------------------------------------------------------- */
+
+const clubThings = ["cozyDoodleGallery","cozyCustomDesign","cozyDoodleDays","cozyDressUp","cozyDoodlePets"];
+const clubCodePictures = [["🧸","Teddy"],["🍓","Strawberry"],["🎀","Bow"],["🐱","Kitten"],["🌙","Moon"],["🌻","Sunflower"],["🍩","Donut"],["🦋","Butterfly"],["🍄","Mushroom"]];
+const clubDialog = document.getElementById("clubDialog");
+const clubArea = document.getElementById("clubArea");
+let clubForm = null;
+
+function hideClubCode(code,id) {
+  let hash = 2166136261;
+  for (const letter of id + ":" + code) hash = Math.imul(hash ^ letter.charCodeAt(0),16777619) >>> 0;
+  return hash.toString(36);
+}
+
+function saveClubMembers(list) {
+  try {
+    localStorage.setItem("cozyClubMembers",JSON.stringify(list));
+    return true;
+  } catch (error) {
+    clubSay("This browser won't let me save accounts. If you're in a private window, try a regular one.");
+    return false;
+  }
+}
+
+function clubPicture(name) {
+  return '<svg viewBox="0 0 300 300" aria-hidden="true">' + dressCharacter(dressSpots[name] ? name : "Teddy Bear","") + "</svg>";
+}
+
+function clubSay(text) {
+  const line = document.getElementById("clubSay");
+  if (line) line.textContent = text;
+}
+
+/* Small helpers for building each screen */
+function clubMake(tag,className,text) {
+  const thing = document.createElement(tag);
+  if (className) thing.className = className;
+  if (text !== undefined) thing.textContent = text;
+  return thing;
+}
+
+function clubButton(text,action,className = "") {
+  const button = clubMake("button",className,text);
+  button.type = "button";
+  button.onclick = action;
+  return button;
+}
+
+function clubScreen(title,intro,...parts) {
+  const heading = clubMake("h2","",title);
+  heading.tabIndex = -1;
+  heading.id = "clubHeading";
+  const say = clubMake("p","club-say");
+  say.id = "clubSay";
+  say.setAttribute("role","status");
+  clubArea.replaceChildren(heading,...(intro ? [clubMake("p","club-intro",intro)] : []),...parts,say);
+  clubDialog.scrollTop = 0;
+  heading.focus({preventScroll:true});
+}
+
+function clubRow(...buttons) {
+  const row = clubMake("div","dress-row");
+  row.append(...buttons);
+  return row;
+}
+
+/* The nine picture buttons. Calls done("0123") after four taps. */
+function clubPad(done) {
+  const pad = clubMake("div","club-pad");
+  const dots = clubMake("p","club-dots","○ ○ ○ ○");
+  dots.setAttribute("aria-label","0 of 4 pictures picked");
+  const keys = clubMake("div","club-keys");
+  let code = "";
+
+  const show = () => {
+    dots.textContent = Array.from({length:4},(_,i) => i < code.length ? "●" : "○").join(" ");
+    dots.setAttribute("aria-label",code.length + " of 4 pictures picked");
+  };
+
+  clubCodePictures.forEach(([emoji,name],i) => {
+    const key = clubButton(emoji,() => {
+      if (code.length === 4) return;
+      code += i;
+      show();
+      if (code.length === 4) {
+        const finished = code;
+        setTimeout(() => { code = ""; show(); done(finished); },260);
+      }
+    },"emoji");
+    key.setAttribute("aria-label",name);
+    keys.appendChild(key);
+  });
+
+  pad.append(dots,keys,clubButton("Clear",() => { code = ""; show(); },"club-link"));
+  return pad;
+}
+
+function openClub() {
+  if (!clubDialog.open) clubDialog.showModal();
+  if (clubMember) showClubAccount();
+  else if (readClubMembers().length) showClubList();
+  else showClubJoin();
+}
+
+/* Switching people reloads the page, so nobody's things get mixed up */
+function switchClubMember(id) {
+  if (layers.length && !confirm("Your Sketchpad drawing isn't saved yet and will be cleared. Keep going?")) return false;
+  try {
+    if (id) localStorage.setItem("cozyClubNow",id);
+    else localStorage.removeItem("cozyClubNow");
+  } catch (error) {
+    clubSay("This browser won't let me save that. Try a regular window.");
+    return false;
+  }
+  location.reload();
+  return true;
+}
+
+/* ---- Logging in ---- */
+
+function showClubList() {
+  const members = readClubMembers();
+  const tiles = clubMake("div","club-tiles");
+  members.forEach(member => {
+    const tile = clubButton("",() => showClubCode(member),"dress-choice");
+    tile.innerHTML = clubPicture(member.pic);
+    tile.appendChild(clubMake("span","",member.name));
+    tiles.appendChild(tile);
+  });
+  clubScreen("Who's drawing today?","Pick your name to log in.",tiles,
+    clubRow(clubButton("✨ Make a new account",showClubJoin,"dress-main"),clubButton("Keep going without one",() => clubDialog.close())));
+}
+
+function showClubCode(member) {
+  const face = clubMake("div","club-face");
+  face.innerHTML = clubPicture(member.pic);
+  clubScreen("Hi, " + member.name + "!","Tap your 4 secret pictures.",face,clubPad(code => {
+    if (hideClubCode(code,member.id) === member.code) switchClubMember(member.id);
+    else clubSay("That's not quite it. Try again!");
+  }),clubRow(clubButton("Back",showClubList),clubButton("I forgot my code",() => showClubHelper(member))));
+}
+
+/* A sum keeps little kids from resetting each other's codes */
+function showClubHelper(member) {
+  const a = 12 + Math.floor(Math.random() * 7);
+  const b = 6 + Math.floor(Math.random() * 4);
+  const form = clubMake("form","club-form");
+  const label = clubMake("label","",a + " × " + b + " = ");
+  const box = clubMake("input");
+  box.inputMode = "numeric";
+  box.autocomplete = "off";
+  label.appendChild(box);
+  const go = clubMake("button","dress-main","Check");
+  form.append(label,go);
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (Number(box.value) === a * b) {
+      showClubNewCode("Pick a new code",code => {
+        const list = readClubMembers();
+        const mine = list.find(one => one.id === member.id);
+        if (!mine) { showClubList(); return; }
+        mine.code = hideClubCode(code,mine.id);
+        if (saveClubMembers(list)) switchClubMember(mine.id);
+      },() => showClubCode(member));
+    } else {
+      showClubHelper(member);
+      clubSay("That's not the answer. Here's a new one.");
+    }
+  };
+  clubScreen("Get a grown-up!","A grown-up can answer this so you can pick a new code. Your drawings will still be there.",form,clubRow(clubButton("Back",() => showClubCode(member))));
+}
+
+/* ---- Picking a code, twice ---- */
+
+function showClubNewCode(title,done,back) {
+  clubScreen(title,"Tap 4 pictures that only you will know. You can use the same one twice.",clubPad(first => {
+    clubScreen("Tap it one more time","Do the same 4 pictures so we know you've got it.",clubPad(second => {
+      if (first === second) {
+        done(first);
+      } else {
+        showClubNewCode(title,done,back);
+        clubSay("Those didn't match. Let's start over!");
+      }
+    }),clubRow(clubButton("Start over",() => showClubNewCode(title,done,back))));
+  }),clubRow(clubButton("Back",back)));
+}
+
+/* ---- Making an account ---- */
+
+function clubDetailsForm(start,buttonText,done) {
+  const form = clubMake("form","club-form");
+  const label = clubMake("label","","My club name: ");
+  const box = clubMake("input");
+  box.maxLength = 14;
+  box.value = start.name;
+  box.placeholder = "StarBunny";
+  box.autocomplete = "off";
+  label.appendChild(box);
+
+  const tiles = clubMake("div","dress-closet club-pictures");
+  tiles.setAttribute("role","group");
+  tiles.setAttribute("aria-label","My picture");
+  let pic = start.pic;
+  drawingIdeas.forEach(idea => {
+    const tile = clubButton("",() => {
+      pic = idea.name;
+      [...tiles.children].forEach(one => one.setAttribute("aria-pressed",one === tile));
+    },"dress-choice");
+    tile.innerHTML = clubPicture(idea.name);
+    tile.setAttribute("aria-label",idea.name);
+    tile.setAttribute("aria-pressed",idea.name === pic);
+    tiles.appendChild(tile);
+  });
+
+  const go = clubMake("button","dress-main",buttonText);
+  form.append(label,clubMake("p","club-tip","Use a made-up name, not your real full name."),clubMake("p","club-label","My picture:"),tiles,go);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const name = box.value.trim().replace(/\s+/g," ");
+    const taken = readClubMembers().some(one => one.id !== start.id && one.name.toLowerCase() === name.toLowerCase());
+    if (!name) { clubSay("Type a name first!"); box.focus(); return; }
+    if (taken) { clubSay("Someone here already has that name. Try another!"); box.focus(); return; }
+    done({name,pic});
+  };
+  return form;
+}
+
+function showClubJoin() {
+  const members = readClubMembers();
+  if (members.length >= 12) {
+    clubScreen("The clubhouse is full!","This device can have 12 accounts. Delete one to make room.",clubRow(clubButton("Back",showClubList)));
+    return;
+  }
+  if (!clubForm) clubForm = {name:"",pic:"Bunny"};
+  clubScreen("Join the club!","Your gallery, stickers, pets and drawings will be saved just for you on this device.",
+    clubDetailsForm(clubForm,"Next: pick my secret code",async details => {
+      clubForm = details;
+      const things = await clubGuestThings();
+      showClubNewCode("Pick your secret code",code => {
+        if (things) askClubMove(details,code);
+        else joinClub(details,code,false);
+      },showClubJoin);
+    }),
+    clubRow(clubButton(members.length ? "I already have an account" : "Not now",members.length ? showClubList : () => clubDialog.close())));
+}
+
+/* Things made before joining can come along */
+async function clubGuestThings() {
+  if (clubMember) return false;
+  if (clubThings.some(key => {
+    try {
+      const value = localStorage.getItem(key);
+      return value && value !== "[]" && key !== "cozyDressUp";
+    } catch (error) { return false; }
+  })) return true;
+  try {
+    const saved = await lifeStore("readonly",store => store.get("boxes"));
+    return !!(saved && saved.boxes.length);
+  } catch (error) {
+    return false;
+  }
+}
+
+function askClubMove(details,code) {
+  clubScreen("Is this stuff yours?","This device already has things saved, like drawings, stickers or pets. Should they go in your new account?",
+    clubRow(clubButton("Yes, they're mine!",() => joinClub(details,code,true),"dress-main"),clubButton("No, start fresh",() => joinClub(details,code,false))));
+}
+
+async function joinClub(details,code,move) {
+  const list = readClubMembers();
+  const id = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  list.push({id,name:details.name,pic:details.pic,code:hideClubCode(code,id)});
+  if (!saveClubMembers(list)) return;
+
+  if (move) {
+    clubThings.forEach(key => {
+      const value = localStorage.getItem(key);
+      if (value === null) return;
+      /* Take it off the old shelf first, since there may not be room for two */
+      localStorage.removeItem(key);
+      try {
+        localStorage.setItem(clubKey(key,id),value);
+      } catch (error) {
+        localStorage.setItem(key,value);
+      }
+    });
+    try {
+      const saved = await lifeStore("readonly",store => store.get("boxes"));
+      if (saved) {
+        await lifeStore("readwrite",store => store.put(saved,clubKey("boxes",id)));
+        await lifeStore("readwrite",store => store.delete("boxes"));
+      }
+    } catch (error) {}
+  }
+
+  if (!switchClubMember(id)) clubScreen("You're in the club!","Your account is ready. Log in whenever you want.",clubRow(clubButton("Okay",() => clubDialog.close(),"dress-main")));
+}
+
+/* ---- My account ---- */
+
+function showClubAccount() {
+  const face = clubMake("div","club-face");
+  face.innerHTML = clubPicture(clubMember.pic);
+  const change = clubMake("div","club-form");
+  change.append(clubRow(
+    clubButton("Change my name or picture",() => {
+      clubScreen("Change my look","",clubDetailsForm(clubMember,"Save",details => {
+        const list = readClubMembers();
+        const mine = list.find(one => one.id === clubMember.id);
+        if (!mine) return;
+        Object.assign(mine,details);
+        if (!saveClubMembers(list)) return;
+        Object.assign(clubMember,details);
+        showClubMember();
+        showClubAccount();
+        clubSay("Saved!");
+      }),clubRow(clubButton("Back",showClubAccount)));
+    }),
+    clubButton("Change my code",() => showClubNewCode("Pick a new code",code => {
+      const list = readClubMembers();
+      const mine = list.find(one => one.id === clubMember.id);
+      if (!mine) return;
+      mine.code = hideClubCode(code,mine.id);
+      if (!saveClubMembers(list)) return;
+      showClubAccount();
+      clubSay("Your new code is saved!");
+    },showClubAccount)),
+    clubButton("Delete my account",showClubDelete)
+  ));
+  clubScreen("Hi, " + clubMember.name + "!",countOf(doodleDays.length,"sticker") + " · " + countOf(Object.keys(petData.pets).length,"pet") + " · " + countOf(document.querySelectorAll("#galleryGrid .card").length,"gallery drawing"),
+    face,clubRow(clubButton("Log out",() => switchClubMember(null),"dress-main"),clubButton("Close",() => clubDialog.close())),change);
+}
+
+function showClubDelete() {
+  clubScreen("Delete your account?","This erases all of " + clubMember.name + "'s drawings, stickers, pets and boxes on this device. You can't get them back.",
+    clubRow(clubButton("No, keep it!",showClubAccount,"dress-main"),clubButton("Yes, delete everything",async () => {
+      const id = clubMember.id;
+      if (layers.length && !confirm("Your Sketchpad drawing will be cleared too. Keep going?")) return;
+      if (!saveClubMembers(readClubMembers().filter(one => one.id !== id))) return;
+      clubThings.forEach(key => localStorage.removeItem(clubKey(key,id)));
+      try { await lifeStore("readwrite",store => store.delete(clubKey("boxes",id))); } catch (error) {}
+      localStorage.removeItem("cozyClubNow");
+      location.reload();
+    })));
+}
+
+function showClubMember() {
+  const button = document.getElementById("clubButton");
+  if (clubMember) {
+    button.innerHTML = clubPicture(clubMember.pic);
+    button.appendChild(clubMake("span","",clubMember.name));
+    button.setAttribute("aria-label","My account: " + clubMember.name);
+    document.getElementById("heroTitle").textContent = "Welcome back, " + clubMember.name + "!";
+    document.getElementById("sheetName").textContent = clubMember.name;
+  } else {
+    button.textContent = "👋 Log in";
+  }
+}
+
+/* Click outside the card to close it */
+clubDialog.addEventListener("pointerdown",event => { if (event.target === clubDialog) clubDialog.close(); });
+
+showClubMember();
 
 </script>
 </body>
