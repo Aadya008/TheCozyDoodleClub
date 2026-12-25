@@ -2038,6 +2038,27 @@ header { position: relative; }
 .club-link { margin-top: 10px; background: none; font-family: var(--hand); font-size: 18px; font-weight: 400; text-decoration: underline; }
 
 @media(max-width:900px) { .club-button { position: static; margin: 14px auto 0; } }
+
+/* BRING TO LIFE WITH FRIENDS */
+
+.life-invite {
+  max-width: 640px;
+  margin: 24px auto 0;
+  padding: 18px 20px;
+  text-align: center;
+  background: #fef3cf;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 5px 14px rgba(105,73,58,.24);
+}
+
+.life-invite p { margin: 0 0 12px; font-family: var(--hand); font-size: 23px; overflow-wrap: anywhere; }
+.life-with { margin: -6px 0 10px; font-family: var(--hand); font-size: 19px; overflow-wrap: anywhere; }
+.life-friends { margin: 4px 0 18px; padding: 0; list-style: none; font-family: var(--hand); font-size: 20px; }
+.life-friends .club-link { margin: 0 0 0 6px; padding: 2px 8px; }
+
+.club-pictures .club-dressed { background: #fef3cf; border-color: #f0c95c; }
+.club-pictures .club-dressed[aria-pressed="true"] { border-color: #d9506a; }
 </style>
 </head>
 
@@ -2058,13 +2079,13 @@ header { position: relative; }
   <button onclick="navigate('learn',this)">Learn to Draw</button>
   <button onclick="navigate('studio',this)">Sketchpad</button>
   <button onclick="navigate('gallery',this)">My Gallery</button>
-  <button onclick="navigate('life',this)">Bring to Life</button>
+  <button id="lifeTab" onclick="navigate('life',this)">Bring to Life</button>
   <button onclick="navigate('coloring',this)">Coloring Sheets</button>
   <button onclick="navigate('play',this)">Play</button>
   <button onclick="navigate('music',this)">Music</button>
   <button id="bookTab" onclick="navigate('stickers',this)">Sticker Book</button>
   <button onclick="navigate('merch',this)">Merch</button>
-  <button onclick="navigate('goal',this)">Our Goal</button>
+  <button onclick="navigate('goal',this)">About Us</button>
 </nav>
 
 <!-- HOME -->
@@ -2397,6 +2418,8 @@ header { position: relative; }
     <h2 class="heading">Bring Your Drawing to Life</h2>
     <p class="merch-intro">Take a picture of your artwork, pick a theme, and watch it move!</p>
 
+    <div id="lifeInvites"></div>
+
     <div class="life-start">
       <button class="life-photo-button" id="lifePick" onclick="chooseLifePhoto(lifeTarget)"></button>
       <input type="file" id="lifeFile" accept="image/*" hidden onchange="readLifePhoto(event)">
@@ -2518,6 +2541,7 @@ header { position: relative; }
           <button onclick="resetDress()">Start over</button>
           <button onclick="saveDressToGallery()">Save to My Gallery</button>
           <button onclick="downloadDress()">Download picture</button>
+          <button onclick="useDressAsPicture()">🪪 Make it my login picture</button>
         </div>
       </div>
     </div>
@@ -2618,15 +2642,15 @@ header { position: relative; }
   </section>
 </main>
 
-<!-- OUR GOAL -->
+<!-- About Us -->
 <main id="goal" class="page">
   <section class="section">
-    <h2 class="heading">Our Goal</h2>
+    <h2 class="heading">About Us</h2>
     <div class="card" style="max-width:800px;margin:auto;padding:40px;line-height:1.9">
       <span class="emoji goal-emoji" aria-hidden="true">🧸</span>
       <h2 style="font-family:Pacifico;font-weight:400">Creativity belongs to everyone.</h2>
       <p>
-        The Cozy Doodle Club is a welcoming place to learn, experiment,
+        Made by Advita Mishra, 5th grader in Kentucky USA, The Cozy Doodle Club is a welcoming place to learn, experiment,
         and enjoy making art. Our goal is to make creativity approachable
         with drawing activities and a flexible design workspace.
         Every person can create something meaningful in their own style.
@@ -2640,6 +2664,7 @@ header { position: relative; }
 <footer>
   <h2>The Cozy Doodle Club</h2>
   <p>A little imagination goes a long way.</p>
+  <p>Made by Advita Mishra, 5th grader in Kentucky, USA.</p>
 </footer>
 
 <div class="music-mini" id="musicMini">
@@ -2653,7 +2678,7 @@ header { position: relative; }
     <button onclick="leaveWorld()">✕ Leave</button>
     <span id="worldTitle"></span>
     <span id="worldStars"></span>
-    <button id="worldSkin" onclick="switchWorldSkin()">🔄 Be my drawing</button>
+    <button id="worldSkin" onclick="switchWorldSkin()">🔄 Switch character</button>
   </div>
   <p id="worldTip" role="status"></p>
   <div class="world-pad">
@@ -5494,6 +5519,54 @@ function dressPicture(forSaving = false) {
     kinds.map(kind => dressItemArt(kind,forSaving)).join("");
 }
 
+/* Draws a dressed-up character on its own, with no background */
+function dressLookArt(look) {
+  const wear = kind => {
+    const worn = look.wearing[kind];
+    const item = worn && dressItem(worn.id);
+    if (!item || ![worn.x,worn.y,worn.r,worn.s].every(Number.isFinite)) return "";
+    return `<g transform="translate(${worn.x} ${worn.y}) rotate(${worn.r}) scale(${worn.s})" stroke="#765448" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${item.art}</g>`;
+  };
+  const cape = look.wearing.body && dressItem(look.wearing.body.id)?.behind;
+  const color = dressColors.some(one => one[1] === look.color) ? look.color : "";
+  return (cape ? wear("body") : "") + dressCharacter(look.who,color) + (cape ? "" : wear("body")) +
+    ["neck","eyes","hat","hand"].map(wear).join("");
+}
+
+/* A copy, so the picture stays the same when the outfit changes later */
+function copyDressLook() {
+  return JSON.parse(JSON.stringify({who:dress.who,color:dress.color,wearing:dress.wearing}));
+}
+
+/* Turns the dressed-up character into a cut-out sticker for the 3D worlds */
+async function dressSticker(look) {
+  const size = 640;
+  const drawn = await loadLifeImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-60 -70 420 420">${dressLookArt(look)}</svg>`));
+  const paper = document.createElement("canvas");
+  paper.width = paper.height = size;
+  const paint = paper.getContext("2d",{willReadFrequently:true});
+  for (let i = 0; i < 24; i++) paint.drawImage(drawn,Math.cos(i * Math.PI / 12) * 6,Math.sin(i * Math.PI / 12) * 6,size,size);
+  paint.globalCompositeOperation = "source-in";
+  paint.fillStyle = "#fff";
+  paint.fillRect(0,0,size,size);
+  paint.globalCompositeOperation = "source-over";
+  paint.drawImage(drawn,0,0,size,size);
+
+  const pixels = paint.getImageData(0,0,size,size).data;
+  let left = size, top = size, right = 0, bottom = 0;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if (pixels[(y * size + x) * 4 + 3] < 120) continue;
+    left = Math.min(left,x); right = Math.max(right,x);
+    top = Math.min(top,y); bottom = Math.max(bottom,y);
+  }
+  const cut = document.createElement("canvas");
+  cut.width = right - left + 1;
+  cut.height = bottom - top + 1;
+  cut.getContext("2d").drawImage(paper,-left,-top);
+  return loadLifeImage(cut.toDataURL("image/png"));
+}
+
 function drawDress() {
   dressStage.innerHTML = dressPicture();
   document.getElementById("dressTitle").textContent = dress.who;
@@ -6244,7 +6317,7 @@ const lifeMoves = [
 ];
 
 let lifeBoxes = [];
-let lifeNextId = 1;
+let lifeNextId = Date.now();
 let lifePhoto = null;      /* The photo waiting to be placed */
 let lifeTarget = null;     /* The box that asked for a new drawing */
 let lifePicked = null;     /* The drawing being changed */
@@ -6275,9 +6348,30 @@ function lifeStore(mode,action) {
 }
 
 function saveLife() {
-  const data = JSON.parse(JSON.stringify({boxes:lifeBoxes,next:lifeNextId}));
+  const data = JSON.parse(JSON.stringify({boxes:lifeBoxes.filter(item => !item.friends),next:lifeNextId}));
+  const shared = JSON.parse(JSON.stringify(lifeBoxes.filter(item => item.friends)));
   Promise.resolve().then(() => lifeStore("readwrite",store => store.put(data,clubKey("boxes",clubMember && clubMember.id))))
+    .then(() => shared.length ? changeSharedBoxes(all => {
+      shared.forEach(item => {
+        const at = all.findIndex(one => one.id === item.id);
+        if (at >= 0) all[at] = item;
+        else all.push(item);
+      });
+    }) : null)
     .catch(() => lifeSay("This browser couldn't save your boxes, so they'll be gone if you close the page."));
+}
+
+/* Boxes shared by friends live together under one name, so everyone in them sees the same box */
+function changeSharedBoxes(change) {
+  return lifeStore("readwrite",store => {
+    const request = store.get("shared");
+    request.addEventListener("success",() => {
+      const all = request.result || [];
+      change(all);
+      store.put(all,"shared");
+    });
+    return request;
+  });
 }
 
 /* ---- Cutting the drawing out of the paper ---- */
@@ -6554,7 +6648,7 @@ function placeLifeDrawing(item) {
   const scale = Math.min(190 / w,190 / h);
   const spots = [300,170,430,235,365,110,490];
   const drawing = {
-    id:lifeNextId++,src,w,h,s:scale,flip:false,move:lifeTheme(item.theme).move,
+    id:lifeNextId++,src,w,h,s:scale,flip:false,move:lifeTheme(item.theme).move,by:clubMember ? clubMember.id : "",
     x:spots[item.drawings.length % spots.length],
     y:item.drawings.length % 2 ? 345 : 372
   };
@@ -6603,9 +6697,20 @@ function renderLifeBoxes() {
     card.id = "life-box-" + item.id;
     card.innerHTML =
       "<h3>" + lifeTheme(item.theme).emoji + " " + lifeBoxName(item) + "</h3>" +
+      '<p class="life-with"></p>' +
       '<svg class="life-scene" viewBox="0 0 600 400" role="group" aria-label="' + lifeBoxName(item).replace("&","&amp;") + '">' + lifeSceneArt(item) + "</svg>" +
       '<p class="dress-hint">' + (item.drawings.length ? (picked ? "Change the drawing you picked:" : "Tap a drawing to change it.") : "This box is empty. Add a drawing!") + "</p>" +
       '<div class="dress-row life-tools"></div><div class="dress-row life-actions"></div>';
+
+    const sharing = card.querySelector(".life-with");
+    if (item.friends) {
+      sharing.textContent = "👫 " + item.friends.map(lifeMemberName).join(", ") + (item.invited.length ? " (invited: " + item.invited.map(lifeMemberName).join(", ") + ")" : "");
+    } else {
+      sharing.remove();
+    }
+    if (picked && item.friends && picked.by) {
+      card.querySelector(".dress-hint").textContent = picked.by === clubMember.id ? "Change your drawing:" : lifeMemberName(picked.by) + " made this one. You can move it and change how it dances!";
+    }
 
     const tools = card.querySelector(".life-tools");
     const actions = card.querySelector(".life-actions");
@@ -6628,7 +6733,7 @@ function renderLifeBoxes() {
       add(tools,"Smaller",change(() => { if (Math.max(picked.w,picked.h) * picked.s > 40) picked.s /= 1.15; }));
       add(tools,"Flip",change(() => { picked.flip = !picked.flip; }));
       add(tools,"To the front",change(() => { item.drawings = item.drawings.filter(drawing => drawing !== picked).concat(picked); }));
-      add(tools,"Remove",() => {
+      if (!item.friends || picked.by === clubMember.id || item.friends[0] === clubMember.id) add(tools,"Remove",() => {
         if (!confirm("Remove this drawing from the box?")) return;
         item.drawings = item.drawings.filter(drawing => drawing !== picked);
         lifePicked = null;
@@ -6644,9 +6749,19 @@ function renderLifeBoxes() {
     card.querySelector(".life-scene").after(inside);
 
     add(actions,"➕ Add another drawing here",() => chooseLifePhoto(item.id),true);
+    add(actions,"👫 Invite a friend",() => showLifeInvite(item));
     add(actions,"Save picture",() => saveLifePicture(item));
-    add(actions,"Delete box",() => {
-      if (!confirm("Delete this box and the drawings in it?")) return;
+    const mine = !item.friends || item.friends[0] === clubMember.id;
+    add(actions,mine ? "Delete box" : "Leave box",() => {
+      if (!confirm(!mine ? "Leave this box? Your drawings will stay in it for your friends."
+        : item.friends && item.friends.length > 1 ? "Delete this box for you AND your friends? All the drawings in it will be gone."
+        : "Delete this box and the drawings in it?")) return;
+      if (item.friends) {
+        (mine ? changeSharedBoxes(all => {
+          const at = all.findIndex(one => one.id === item.id);
+          if (at >= 0) all.splice(at,1);
+        }) : dropFromShared(clubMember.id,item.id)).catch(() => {});
+      }
       lifeBoxes = lifeBoxes.filter(other => other !== item);
       if (lifePicked && lifePicked.box === item.id) lifePicked = null;
       saveLife();
@@ -6778,12 +6893,175 @@ renderLifeSteps();
 renderLifeBoxes();
 
 Promise.resolve().then(() => lifeStore("readonly",store => store.get(clubKey("boxes",clubMember && clubMember.id)))).then(saved => {
-  if (!saved || lifeBoxes.length) return;
-  lifeBoxes = saved.boxes.filter(item => lifeTheme(item.theme));
-  lifeNextId = saved.next;
+  if (saved && !lifeBoxes.length) {
+    lifeBoxes = saved.boxes.filter(item => lifeTheme(item.theme));
+    lifeNextId = Math.max(lifeNextId,saved.next);
+  }
   renderLifeSteps();
   renderLifeBoxes();
+  if (clubMember) return lifeStore("readonly",store => store.get("shared")).then(takeSharedBoxes);
 }).catch(() => {});
+
+/* ---- Friends: other club members on this device ---- */
+
+const lifeMemberName = id => (readClubMembers().find(member => member.id === id) || {name:"A friend"}).name;
+let lifeInvites = [];
+
+function takeSharedBoxes(all) {
+  const me = clubMember.id;
+  const real = (all || []).filter(item => lifeTheme(item.theme));
+  lifeInvites = real.filter(item => item.invited.includes(me));
+  real.filter(item => item.friends.includes(me) && !lifeBox(item.id)).forEach(item => lifeBoxes.push(item));
+  renderLifeInvites();
+  renderLifeSteps();
+  renderLifeBoxes();
+}
+
+function renderLifeInvites() {
+  const area = document.getElementById("lifeInvites");
+  area.innerHTML = "";
+  document.getElementById("lifeTab").textContent = lifeInvites.length ? "Bring to Life 💌" : "Bring to Life";
+
+  lifeInvites.forEach(item => {
+    const card = clubMake("div","life-invite");
+    const answer = yes => async () => {
+      lifeInvites = lifeInvites.filter(one => one !== item);
+      let joined = null;
+      try {
+        await changeSharedBoxes(all => {
+          const box = all.find(one => one.id === item.id);
+          if (!box) return;
+          box.invited = box.invited.filter(id => id !== clubMember.id);
+          if (yes && !box.friends.includes(clubMember.id)) box.friends.push(clubMember.id);
+          joined = JSON.parse(JSON.stringify(box));
+        });
+      } catch (error) {
+        joined = null;
+      }
+      renderLifeInvites();
+      if (!yes) { lifeSay("Okay, you said no thanks."); return; }
+      if (!joined) { lifeSay("That box isn't there anymore."); return; }
+      lifeBoxes.push(joined);
+      renderLifeSteps();
+      renderLifeBoxes();
+      lifeSay("You're in! Add your own drawings to the box.");
+      document.getElementById("life-box-" + joined.id).scrollIntoView({block:"center",behavior:"smooth"});
+    };
+    card.append(
+      clubMake("p","","💌 " + lifeMemberName(item.friends[0]) + " invited you to share a " + lifeTheme(item.theme).name + " box!"),
+      clubRow(clubButton("Join!",answer(true),"dress-main"),clubButton("No thanks",answer(false)))
+    );
+    area.appendChild(card);
+  });
+}
+
+function showLifeInvite(item) {
+  if (!clubMember) {
+    openClub();
+    clubSay("Log in first, then you can invite friends!");
+    return;
+  }
+
+  if (!clubDialog.open) clubDialog.showModal();
+  const inside = item.friends || [clubMember.id];
+  const asked = item.invited || [];
+  const others = readClubMembers().filter(member => !inside.includes(member.id) && !asked.includes(member.id));
+  const parts = [];
+
+  const invite = member => {
+    if (!item.friends) {
+      /* New numbers, so this box can't get mixed up with a friend's own boxes */
+      const wasPicked = lifePicked && lifePicked.box === item.id;
+      item.id = lifeNextId++;
+      item.drawings.forEach(drawing => {
+        const old = drawing.id;
+        drawing.id = lifeNextId++;
+        drawing.by = clubMember.id;
+        if (wasPicked && lifePicked.id === old) lifePicked = {box:item.id,id:drawing.id};
+      });
+      item.friends = [clubMember.id];
+      item.invited = [];
+    }
+    item.invited.push(member.id);
+    saveLife();
+    renderLifeSteps();
+    renderLifeBoxes();
+    showLifeInvite(item);
+    clubSay("Invited " + member.name + "! They'll see it when they log in.");
+  };
+
+  if (others.length) {
+    const form = clubMake("form","club-form");
+    const label = clubMake("label","","Friend's club name: ");
+    const box = clubMake("input");
+    box.maxLength = 14;
+    box.autocomplete = "off";
+    label.appendChild(box);
+    form.append(label,clubRow(clubMake("button","dress-main","Invite")));
+    form.onsubmit = event => {
+      event.preventDefault();
+      const name = box.value.trim().replace(/\s+/g," ").toLowerCase();
+      if (!name) { clubSay("Type a name, or tap a friend below."); return; }
+      const all = readClubMembers();
+      const member = all.find(one => one.name.toLowerCase() === name);
+      if (!member) clubSay("Nobody on this device has that club name.");
+      else if (member.id === clubMember.id) clubSay("That's you, silly!");
+      else if (inside.includes(member.id)) clubSay(member.name + " is already in this box.");
+      else if (asked.includes(member.id)) clubSay(member.name + " already has an invite.");
+      else invite(member);
+    };
+
+    const tiles = clubMake("div","club-tiles");
+    others.forEach(member => {
+      const tile = clubButton("",() => invite(member),"dress-choice");
+      tile.innerHTML = clubPicture(member.pic,member.look);
+      tile.appendChild(clubMake("span","",member.name));
+      tile.setAttribute("aria-label","Invite " + member.name);
+      tiles.appendChild(tile);
+    });
+    parts.push(form,tiles);
+  }
+
+  /* The person who made the box can take friends out */
+  const list = clubMake("ul","life-friends");
+  const add = (id,note) => {
+    const row = clubMake("li","",lifeMemberName(id) + note);
+    if (inside[0] === clubMember.id && id !== clubMember.id) {
+      row.appendChild(clubButton("Remove",() => {
+        item.friends = item.friends.filter(one => one !== id);
+        item.invited = item.invited.filter(one => one !== id);
+        saveLife();
+        renderLifeSteps();
+        renderLifeBoxes();
+        showLifeInvite(item);
+      },"club-link"));
+    }
+    list.appendChild(row);
+  };
+  if (inside.length + asked.length > 1) {
+    inside.forEach((id,i) => add(id,i ? "" : " (made this box)"));
+    asked.forEach(id => add(id," (invited)"));
+    parts.push(clubMake("p","club-label","In this box:"),list);
+  }
+
+  const alone = readClubMembers().length < 2;
+  clubScreen("Invite a friend",
+    alone ? "You're the only one with an account on this device. Ask your friend to log out of yours and make their own here, then you can invite them!"
+      : others.length ? "Friends need an account on this device." : "Everyone on this device is already in or invited!",
+    ...parts,clubRow(clubButton("Done",() => clubDialog.close(),others.length || alone ? "" : "dress-main")));
+}
+
+/* Leaving keeps the box for everyone else. If the maker leaves, the next friend takes over. */
+function dropFromShared(id,only) {
+  return changeSharedBoxes(all => {
+    for (let i = all.length - 1; i >= 0; i--) {
+      if (only && all[i].id !== only) continue;
+      all[i].friends = all[i].friends.filter(one => one !== id);
+      all[i].invited = all[i].invited.filter(one => one !== id);
+      if (!all[i].friends.length) all.splice(i,1);
+    }
+  });
+}
 
 /* -------------------------------------------------------
    GO INSIDE: A 3D WORLD FOR EACH BOX
@@ -6838,8 +7116,9 @@ async function enterWorld(item) {
 
   try {
     const pictures = await Promise.all(item.drawings.map(drawing => loadLifeImage(drawing.src)));
+    const dressed = await dressSticker(dress);
     if (world) return;
-    buildWorld(item,pictures);
+    buildWorld(item,pictures,dressed);
     lifeSay("");
   } catch (error) {
     leaveWorld();
@@ -6901,7 +7180,7 @@ function makeProp(name,kit,random) {
   }
 }
 
-function buildWorld(item,pictures) {
+function buildWorld(item,pictures,dressed) {
   const T = window.THREE;
   const look = worldLooks[item.theme];
   const overlay = document.getElementById("worldScreen");
@@ -6967,7 +7246,7 @@ function buildWorld(item,pictures) {
     roll:(m,forward) => { m.rotation[forward ? "x" : "z"] = Math.PI / 2; return m; }
   };
 
-  let seed = item.id * 7919 + item.theme.length * 131;
+  let seed = item.id % 100003 * 7919 + item.theme.length * 131;
   const random = () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
 
   /* ---- Ground ---- */
@@ -7171,20 +7450,23 @@ function buildWorld(item,pictures) {
     kit.ball(.065,"#4a342b",-.19,1.8,.66),kit.ball(.065,"#4a342b",.19,1.8,.66),kit.ball(.08,"#f19c9c",-.32,1.66,.58,.6),kit.ball(.08,"#f19c9c",.32,1.66,.58,.6),
     kit.ball(.05,"#c9606f",0,1.64,.69,.6));
   player.add(buddy);
-  const skins = [buddy,...pictures.map(picture => { const g = makeCutout(picture,2.4); g.visible = false; player.add(g); return g; })];
+  const skins = [buddy,...[dressed,...pictures].map((picture,i) => { const g = makeCutout(picture,i ? 2.4 : 2.9); g.visible = false; player.add(g); return g; })];
+  /* Anyone wearing something from Dress-Up walks in wearing it */
+  const firstSkin = Object.keys(dress.wearing).length ? 1 : 0;
+  skins[0].visible = false;
+  skins[firstSkin].visible = true;
   player.position.set(0,0,9);
 
   world = {
-    T,item,renderer,scene,camera,canvas,sun,player,buddy,skins,skin:0,armL,armR,legL,legR,friends,props,solids,starList,bits,bubble,wordTexture,
+    T,item,renderer,scene,camera,canvas,sun,player,buddy,skins,skin:firstSkin,dressName:dress.who,armL,armR,legL,legR,friends,props,solids,starList,bits,bubble,wordTexture,
     gravity:look.gravity || 24,half,speed:{x:0,y:0,z:0},grounded:true,face:Math.PI,yaw:0,pitch:.36,stride:0,keys:{},found:0,bubbleTime:0,clock:performance.now(),frame:0,back:document.activeElement
   };
 
   document.getElementById("worldTitle").textContent = lifeTheme(item.theme).emoji + " " + lifeTheme(item.theme).name;
-  document.getElementById("worldSkin").style.display = pictures.length ? "" : "none";
   overlay.style.display = "block";
   document.body.style.overflow = "hidden";
   showWorldStars();
-  worldTip("Use the arrows to walk. Find your drawings and all 10 stars!");
+  worldTip((firstSkin ? "You're your dressed-up " + dress.who + "! " : "") + "Use the arrows to walk. Find your drawings and all 10 stars!");
   resizeWorld();
   canvas.focus({preventScroll:true});
   watchWorldCamera(canvas);
@@ -7407,7 +7689,7 @@ function switchWorldSkin() {
   world.skins[world.skin].visible = false;
   world.skin = (world.skin + 1) % world.skins.length;
   world.skins[world.skin].visible = true;
-  worldTip(world.skin ? "Now you ARE your drawing!" : "Back to your buddy!");
+  worldTip(world.skin === 0 ? "Back to your bear hood buddy!" : world.skin === 1 ? "Now you're your dressed-up " + world.dressName + "!" : "Now you ARE your drawing!");
   world.canvas.focus({preventScroll:true});
 }
 
@@ -7483,8 +7765,35 @@ function saveClubMembers(list) {
   }
 }
 
-function clubPicture(name) {
+/* A member's picture: their dressed-up character if they chose one, or a drawing */
+function clubPicture(name,look) {
+  if (look && dressSpots[look.who] && look.wearing) {
+    return '<svg viewBox="-40 -50 380 380" aria-hidden="true">' + dressLookArt(look) + "</svg>";
+  }
   return '<svg viewBox="0 0 300 300" aria-hidden="true">' + dressCharacter(dressSpots[name] ? name : "Teddy Bear","") + "</svg>";
+}
+
+/* The button in Dress-Up */
+function useDressAsPicture() {
+  if (!clubMember) {
+    clubForm = {name:clubForm ? clubForm.name : "",pic:dress.who,look:copyDressLook()};
+    openClub();
+    clubSay(readClubMembers().length ? "Log in first, then press the button again!" : "Make an account and this will be your picture!");
+    return;
+  }
+  const list = readClubMembers();
+  const mine = list.find(one => one.id === clubMember.id);
+  if (!mine) return;
+  mine.look = copyDressLook();
+  try {
+    localStorage.setItem("cozyClubMembers",JSON.stringify(list));
+  } catch (error) {
+    dressSay("This browser couldn't save your picture.");
+    return;
+  }
+  clubMember.look = mine.look;
+  showClubMember();
+  dressSay("Look at the top of the page! That's your login picture now.");
 }
 
 function clubSay(text) {
@@ -7584,7 +7893,7 @@ function showClubList() {
   const tiles = clubMake("div","club-tiles");
   members.forEach(member => {
     const tile = clubButton("",() => showClubCode(member),"dress-choice");
-    tile.innerHTML = clubPicture(member.pic);
+    tile.innerHTML = clubPicture(member.pic,member.look);
     tile.appendChild(clubMake("span","",member.name));
     tiles.appendChild(tile);
   });
@@ -7594,7 +7903,7 @@ function showClubList() {
 
 function showClubCode(member) {
   const face = clubMake("div","club-face");
-  face.innerHTML = clubPicture(member.pic);
+  face.innerHTML = clubPicture(member.pic,member.look);
   clubScreen("Hi, " + member.name + "!","Tap your 4 secret pictures.",face,clubPad(code => {
     if (hideClubCode(code,member.id) === member.code) switchClubMember(member.id);
     else clubSay("That's not quite it. Try again!");
@@ -7662,26 +7971,38 @@ function clubDetailsForm(start,buttonText,done) {
   tiles.setAttribute("role","group");
   tiles.setAttribute("aria-label","My picture");
   let pic = start.pic;
-  drawingIdeas.forEach(idea => {
+  let look = start.look || null;
+  const addTile = (name,label,tileLook,on) => {
     const tile = clubButton("",() => {
-      pic = idea.name;
+      pic = name;
+      look = tileLook;
       [...tiles.children].forEach(one => one.setAttribute("aria-pressed",one === tile));
     },"dress-choice");
-    tile.innerHTML = clubPicture(idea.name);
-    tile.setAttribute("aria-label",idea.name);
-    tile.setAttribute("aria-pressed",idea.name === pic);
+    tile.innerHTML = clubPicture(name,tileLook);
+    tile.setAttribute("aria-label",label);
+    tile.setAttribute("aria-pressed",on);
     tiles.appendChild(tile);
-  });
+    return tile;
+  };
+
+  /* Dressed-up characters come first: the one they use now, then the one in Dress-Up */
+  const now = copyDressLook();
+  const same = look && JSON.stringify(look) === JSON.stringify(now);
+  if (look && !same) addTile(look.who,"The dressed-up picture I use now",look,true).classList.add("club-dressed");
+  if (Object.keys(now.wearing).length || now.color) {
+    addTile(now.who,"My character from Dress-Up",now,!!same).classList.add("club-dressed");
+  }
+  drawingIdeas.forEach(idea => addTile(idea.name,idea.name,null,!look && idea.name === pic));
 
   const go = clubMake("button","dress-main",buttonText);
-  form.append(label,clubMake("p","club-tip","Use a made-up name, not your real full name."),clubMake("p","club-label","My picture:"),tiles,go);
+  form.append(label,clubMake("p","club-tip","Use a made-up name, not your real full name."),clubMake("p","club-label",tiles.querySelector(".club-dressed") ? "My picture (your dressed-up one is first!):" : "My picture: (dress someone up in Play to use them here!)"),tiles,go);
   form.onsubmit = event => {
     event.preventDefault();
     const name = box.value.trim().replace(/\s+/g," ");
     const taken = readClubMembers().some(one => one.id !== start.id && one.name.toLowerCase() === name.toLowerCase());
     if (!name) { clubSay("Type a name first!"); box.focus(); return; }
     if (taken) { clubSay("Someone here already has that name. Try another!"); box.focus(); return; }
-    done({name,pic});
+    done({name,pic,look});
   };
   return form;
 }
@@ -7730,7 +8051,7 @@ function askClubMove(details,code) {
 async function joinClub(details,code,move) {
   const list = readClubMembers();
   const id = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-  list.push({id,name:details.name,pic:details.pic,code:hideClubCode(code,id)});
+  list.push({id,name:details.name,pic:details.pic,look:details.look || null,code:hideClubCode(code,id)});
   if (!saveClubMembers(list)) return;
 
   if (move) {
@@ -7761,7 +8082,7 @@ async function joinClub(details,code,move) {
 
 function showClubAccount() {
   const face = clubMake("div","club-face");
-  face.innerHTML = clubPicture(clubMember.pic);
+  face.innerHTML = clubPicture(clubMember.pic,clubMember.look);
   const change = clubMake("div","club-form");
   change.append(clubRow(
     clubButton("Change my name or picture",() => {
@@ -7793,13 +8114,16 @@ function showClubAccount() {
 }
 
 function showClubDelete() {
-  clubScreen("Delete your account?","This erases all of " + clubMember.name + "'s drawings, stickers, pets and boxes on this device. You can't get them back.",
+  clubScreen("Delete your account?","This erases all of " + clubMember.name + "'s drawings, stickers, pets and boxes on this device. You can't get them back. Drawings in boxes shared with friends will stay with them.",
     clubRow(clubButton("No, keep it!",showClubAccount,"dress-main"),clubButton("Yes, delete everything",async () => {
       const id = clubMember.id;
       if (layers.length && !confirm("Your Sketchpad drawing will be cleared too. Keep going?")) return;
       if (!saveClubMembers(readClubMembers().filter(one => one.id !== id))) return;
       clubThings.forEach(key => localStorage.removeItem(clubKey(key,id)));
-      try { await lifeStore("readwrite",store => store.delete(clubKey("boxes",id))); } catch (error) {}
+      try {
+        await lifeStore("readwrite",store => store.delete(clubKey("boxes",id)));
+        await dropFromShared(id);
+      } catch (error) {}
       localStorage.removeItem("cozyClubNow");
       location.reload();
     })));
@@ -7808,7 +8132,7 @@ function showClubDelete() {
 function showClubMember() {
   const button = document.getElementById("clubButton");
   if (clubMember) {
-    button.innerHTML = clubPicture(clubMember.pic);
+    button.innerHTML = clubPicture(clubMember.pic,clubMember.look);
     button.appendChild(clubMake("span","",clubMember.name));
     button.setAttribute("aria-label","My account: " + clubMember.name);
     document.getElementById("heroTitle").textContent = "Welcome back, " + clubMember.name + "!";
